@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xendor Launcher</title>
+<meta name="description" content="Xendor Launcher для Minecraft Java Edition. Поклацай його просто на сторінці й завантаж для Windows.">
+<meta property="og:title" content="Xendor Launcher">
+<meta property="og:description" content="Лаунчер для Minecraft Java Edition. Спробуй просто на сторінці.">
+<meta property="og:image" content="assets/play.webp">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="preload" as="font" type="font/woff2" href="assets/serif.woff2" crossorigin>
+<style>
+@font-face{font-family:Geist;src:url(assets/geist-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Geist;src:url(assets/geist-cyr.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:Inter;src:url(assets/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Inter;src:url(assets/inter-cyr.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:"Instrument Serif";src:url(assets/serif.woff2) format("woff2");font-display:block}
+:root{color-scheme:dark;--accent:#EDEDF0;--on:#0A0A0B;--white:#EDEDF0;--black:#000;--grey:#A3A3AC;
+  --head:Inter,"Segoe UI",system-ui,sans-serif;--ui:Geist,"Segoe UI",system-ui,sans-serif;
+  --out:cubic-bezier(.16,1,.3,1);--pad:max(20px,4vw)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--black);color:var(--white);font:18px/1.5 var(--ui);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.white :focus-visible{outline-color:#000}
+h2{font:500 clamp(42px,7.2vw,112px)/.98 var(--head);letter-spacing:-.055em;text-wrap:balance}
+
+.pill{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:99px;background:var(--accent);color:var(--on);font-weight:600;font-size:17px;white-space:nowrap;transition:scale .35s var(--out),background-color .4s}
+.pill:hover{scale:1.04}.pill:active{scale:.97}
+.pill svg{width:18px;height:18px}
+
+/* перший екран */
+header{position:absolute;z-index:3;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;height:76px;padding-inline:var(--pad)}
+.mark{display:flex;align-items:center;gap:11px;font-weight:600;min-height:44px}
+.mark svg{width:20px;shape-rendering:crispEdges}
+header nav{display:flex;gap:clamp(16px,2.4vw,34px);font-size:16px}
+header nav a{display:flex;align-items:center;min-height:44px;opacity:.75;transition:opacity .2s}
+header nav a:hover{opacity:1}
+.hero{position:relative;isolation:isolate;padding-top:72px}
+#sky{position:absolute;z-index:-2;inset:0 0 auto;width:100%;height:min(100svh,1100px)}
+.moon{position:absolute;z-index:-1;left:63%;top:100px;width:min(25vw,38svh);aspect-ratio:1;image-rendering:pixelated;box-shadow:0 0 180px 40px rgba(170,185,235,.22);animation:moon 1.8s var(--out) backwards}
+@keyframes moon{from{translate:0 46svh;opacity:0}}
+.word{display:flex;justify-content:center;height:min(25.5vw,43svh);font:400 min(34vw,57svh)/.8 "Instrument Serif",Georgia,serif;letter-spacing:-.055em;mix-blend-mode:difference;color:#fff;user-select:none;pointer-events:none}
+.word span{animation:up 1.2s var(--out) calc(.1s + var(--i)*60ms) backwards}
+@keyframes up{from{translate:0 .5em;opacity:0}}
+.frame{position:relative;z-index:1;width:min(1320px,100% - 2*var(--pad),(100svh - 130px)*1.6);min-width:min(920px,100% - 2*var(--pad));margin-inline:auto;border-radius:22px;background:#17171a;padding:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.1),0 -30px 90px 10px rgba(0,0,0,.75);animation:win 1.3s var(--out) .25s backwards}
+@keyframes win{from{translate:0 42svh;opacity:0}}
+.strip{display:flex;align-items:center;gap:18px;padding:8px 8px 14px 18px}
+.strip h1{font:600 19px/1.25 var(--ui);margin-right:auto}
+.strip h1 small{display:block;font-size:16px;font-weight:400;color:var(--grey)}
+.text-btn{min-height:48px;padding:0 14px;border-radius:99px;font-weight:500;font-size:16px;white-space:nowrap;color:var(--grey);transition:color .2s}
+.text-btn:hover{color:#fff}
+.screen{position:relative;aspect-ratio:16/10;border-radius:15px;overflow:hidden;background:#000 url(assets/play.webp) center/cover}
+.screen iframe{display:block;width:100%;height:100%;border:0}
+.tap,.close{display:none}
+.lock{overflow:hidden}
+.lock .hero{z-index:30}.lock .frame{animation:none}.lock header{visibility:hidden}
+.screen.full{position:fixed;z-index:30;inset:0;aspect-ratio:auto;border-radius:0;padding-top:56px;background:#000}
+.screen.full .close{display:inline-flex;position:absolute;top:4px;right:12px}
+
+/* білий блок */
+.white{background:var(--white);color:#0A0A0B}
+.can{padding:clamp(56px,7vw,120px) var(--pad) clamp(64px,8vw,130px)}
+.words{display:flex;justify-content:space-between;gap:.1em .3em;font:500 clamp(48px,7.1vw,132px)/1 var(--head);letter-spacing:-.06em}
+.words button{position:relative;padding:.06em 0 .2em;color:#85858d;letter-spacing:inherit;transition:color .3s}
+.words button:hover{color:#3c3c42}
+.words button[aria-selected=true]{color:#0A0A0B}
+.words button::after{content:"";position:absolute;left:0;right:0;bottom:.04em;height:.07em;border-radius:9px;background:currentColor;transform:scaleX(0);transform-origin:0 0;transition:transform .5s var(--out)}
+.words button[aria-selected=true]::after{transform:none}
+.words.auto button[aria-selected=true]::after{animation:run 7s linear both}
+@keyframes run{from{transform:scaleX(0)}}
+#about{margin:clamp(16px,2vw,28px) 0 clamp(22px,2.6vw,36px);font-size:clamp(19px,1.7vw,24px);line-height:1.4;min-height:1.4em;text-wrap:pretty}
+#about.sw{animation:text .6s var(--out)}
+@keyframes text{from{opacity:0;translate:0 14px}}
+.livetab{position:relative;height:min(74svh,800px);min-height:520px;border-radius:24px;overflow:hidden;background:#000;box-shadow:0 50px 90px -50px rgba(0,0,0,.6)}
+.livetab iframe{display:block;width:100%;height:100%;border:0}
+.livetab i{position:absolute;inset:0;background:var(--cell,#0A0A0B);transform:scaleY(0);pointer-events:none}
+.livetab i.go{animation:wipe .95s cubic-bezier(.7,0,.2,1)}
+@keyframes wipe{0%{transform:scaleY(0);transform-origin:0 100%}38%,58%{transform:scaleY(1);transform-origin:0 100%}58.1%{transform:scaleY(1);transform-origin:0 0}100%{transform:scaleY(0);transform-origin:0 0}}
+.white .pill{background:#0A0A0B;color:var(--white)}
+
+/* рух */
+.js .wd{display:inline-block;transition:translate 1s var(--out),rotate 1s var(--out),opacity .5s;transition-delay:calc(var(--n)*80ms)}
+.js .rv:not(.in) .wd{translate:0 .75em;rotate:7deg;opacity:0}
+.js .up{transition:translate .95s var(--out),opacity .6s,scale .95s var(--out);transition-delay:calc(var(--n,0)*80ms)}
+.js .up:not(.in){translate:0 70px;scale:.95;opacity:0}
+.js .cols:not(.in) button i{height:0}
+.js .cols i{transition-delay:calc(var(--n)*70ms)}.js .cols.done i{transition-delay:0s}
+.word{transform:translate3d(calc(var(--mx,0)*10px),calc(var(--sy,0)*.22px),0)}
+.moon{transform:translate3d(calc(var(--mx,0)*-26px),calc(var(--sy,0)*.42px + var(--my,0)*-16px),0)}
+.mark svg{transition:rotate .7s var(--out)}.mark:hover svg{rotate:180deg}
+.pill svg{transition:translate .3s var(--out)}.pill:hover svg{translate:0 3px}
+.tape{overflow:hidden;margin-top:clamp(70px,9vw,130px);padding:clamp(14px,1.7vw,26px) 0;background:var(--tape,#1d1d20);color:var(--tape-on,#EDEDF0);transition:background-color .4s}
+.tape div{display:flex;width:max-content}
+.tape span{display:flex;align-items:center;font:500 clamp(30px,4.2vw,68px)/1.1 var(--head);letter-spacing:-.05em;white-space:nowrap}
+.tape svg{width:.5em;margin-inline:.5em;shape-rendering:crispEdges}
+#hello.sw{animation:flip .6s var(--out)}
+@keyframes flip{from{transform:perspective(600px) rotateX(-80deg);opacity:0}}
+.log div{animation:text .35s var(--out)}
+.srv i:not(.off){animation:blink 1.8s ease-in-out infinite}@keyframes blink{50%{opacity:.3}}
+.cell{transition:translate .95s var(--out),opacity .6s,scale .5s var(--out),background-color .4s}
+.get .ch{display:inline-block}
+.get:hover .ch{animation:hop .7s var(--out) calc(var(--n)*32ms)}
+@keyframes hop{35%{translate:0 -.16em}}
+.get b svg{animation:nod 1.7s ease-in-out infinite}@keyframes nod{50%{translate:0 .1em}}
+
+/* збірка */
+.build{padding:clamp(80px,10vw,160px) var(--pad) 0;display:grid;grid-template-columns:1fr 1.12fr;gap:40px clamp(28px,5vw,90px)}
+.build p{font-size:20px;color:var(--grey);max-width:36ch;margin-top:24px;text-wrap:pretty}
+.mods{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.mods button{min-height:52px;padding:0 22px;border-radius:99px;background:#1d1d20;font-weight:500;font-size:18px;transition:background-color .2s,color .2s,scale .3s var(--out)}
+.mods button:hover{background:#303035}.mods button:active{scale:.96}
+.mods button[aria-pressed=true]{background:var(--c);color:#0A0A0B}
+.build .note{min-height:68px;color:var(--white)}
+.build .pill{margin-block:8px clamp(40px,6vw,90px)}
+.pile{display:flex;flex-wrap:wrap-reverse;align-content:flex-start;min-height:clamp(380px,44vw,640px);overflow:clip;overflow-clip-margin:0}
+.pile div{flex:1 1 auto;display:flex;align-items:center;min-height:clamp(70px,8.2vw,122px);padding:0 .5em;background:var(--c);color:#0A0A0B;font:500 clamp(25px,3.4vw,54px)/1 var(--head);letter-spacing:-.05em;white-space:nowrap;animation:drop .75s cubic-bezier(.3,0,.5,1) calc(var(--d,0)*1ms) backwards}
+@keyframes drop{0%{translate:0 -70vh}62%{translate:0 0;animation-timing-function:ease-out}76%{translate:0 -16px;animation-timing-function:ease-in}90%{translate:0 0}95%{translate:0 -4px}}
+
+/* друзі поверх гри */
+.over{position:relative;isolation:isolate;overflow:hidden;min-height:min(900px,100svh);padding:clamp(56px,7vw,110px) var(--pad);display:grid;grid-template:auto 1fr/1fr min(500px,42vw);gap:36px;background:#05060a}
+#pals{position:absolute;z-index:-1;right:0;bottom:0;width:62%;height:54%;pointer-events:none}
+.over>.bg{position:absolute;z-index:-2;inset:0;background:url(assets/scene.webp) 50% 20%/cover}
+.over::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.15) 55%,rgba(0,0,0,.7))}
+.acts{align-self:end;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.acts button{min-height:56px;padding:0 26px;border-radius:99px;background:rgba(12,12,14,.9);font-weight:600;font-size:18px;transition:background-color .2s}
+.acts button:hover{background:#2a2a2f}
+.acts button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.hud{grid-column:2;grid-row:1/3}
+.card{padding:20px;border-radius:20px;background:rgba(12,12,14,.95);box-shadow:0 30px 70px rgba(0,0,0,.55);animation:pop .6s var(--out)}
+@keyframes pop{from{translate:60px 0;opacity:0}}
+.who{display:flex;align-items:center;gap:15px}
+.who canvas{width:54px;height:54px;border-radius:12px;image-rendering:pixelated;flex:none}
+.who b{display:block;font-size:19px;line-height:1.3}.who span{color:var(--grey);font-size:16px}
+.card .txt{font-size:22px;line-height:1.35;margin-top:14px}
+.row{display:flex;gap:10px;margin-top:18px}
+.row button{flex:1;min-height:50px;border-radius:99px;font-weight:600;background:#2a2a2f}
+.row .yes{background:#6EE7B7;color:#0A0A0B}.row .no{background:#FCA5A5;color:#0A0A0B}
+.reply{display:flex;gap:8px;margin-top:16px}
+.reply input{flex:1;min-height:50px;padding:0 18px;border:0;border-radius:99px;background:#232327;color:#fff;font:inherit;font-size:17px}
+.reply button{min-height:50px;padding:0 22px;border-radius:99px;background:var(--accent);color:var(--on);font-weight:600}
+.live{position:relative;aspect-ratio:16/7;margin-top:16px;border-radius:13px;overflow:hidden}
+.live i{position:absolute;inset:-12%;background:url(assets/scene.webp) 30% 70%/190%;animation:pan 9s ease-in-out infinite alternate}
+@keyframes pan{to{translate:-7% 4%}}
+.live em{position:absolute;left:12px;top:12px;padding:4px 12px;border-radius:99px;background:#FCA5A5;color:#0A0A0B;font-style:normal;font-weight:600;font-size:15px}
+.load{height:12px;margin-top:18px;border-radius:9px;background:#2a2a2f;overflow:hidden}
+.load i{display:block;height:100%;background:var(--accent);transform-origin:0 0;animation:load 2.6s linear both}
+@keyframes load{from{transform:scaleX(0)}}
+
+/* решта функцій */
+.more{padding:clamp(72px,9vw,150px) var(--pad)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:clamp(36px,5vw,72px)}
+.cell{grid-column:span 2;display:flex;flex-direction:column;min-height:clamp(330px,29vw,430px);padding:clamp(22px,2.2vw,34px);border-radius:26px;background:#dcdce1}
+.cell.w{grid-column:span 3}.cell.ww{grid-column:span 4}
+.cell.k{background:#0A0A0B;color:var(--white)}.cell.a{background:var(--cell,#fff);color:#0A0A0B;transition:background-color .4s}
+.cell.k :focus-visible{outline-color:var(--accent)}
+.cell h3{font:500 clamp(24px,2.1vw,32px)/1.12 var(--head);letter-spacing:-.04em}
+.cell>p{font-size:17px;line-height:1.42;margin-top:9px;max-width:44ch;opacity:.78}
+.foot{margin-top:auto;padding-top:24px}
+#hello{padding-bottom:.14em}
+.huge{font:500 clamp(84px,10.5vw,168px)/.84 var(--head);letter-spacing:-.07em;white-space:nowrap}
+.huge small{font-size:.36em;letter-spacing:-.03em}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:44px;margin:14px 0 0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:9px;background:linear-gradient(90deg,var(--accent) var(--p),#333338 var(--p))}
+input[type=range]::-moz-range-track{height:12px;border-radius:9px;background:linear-gradient(90deg,var(--accent) var(--p),#333338 var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-11px;border-radius:50%;background:#fff}
+input[type=range]::-moz-range-thumb{width:34px;height:34px;border:0;border-radius:50%;background:#fff}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.seg button{min-height:46px;padding:0 18px;border-radius:99px;font-weight:500;font-size:16px;background:rgba(0,0,0,.1)}
+.seg button[aria-pressed=true]{background:#0A0A0B;color:#EDEDF0}
+.find{border-radius:17px;background:#fff;overflow:hidden}
+.find input{display:block;width:100%;height:62px;padding:0 20px;border:0;background:none;color:#0A0A0B;font:inherit;font-size:19px}
+.find input::placeholder{color:#6b6b73}
+.find ul{list-style:none;margin:0;padding:0 8px 8px;height:176px}
+.find li{display:flex;justify-content:space-between;gap:12px;padding:13px;border-radius:11px;font-size:17px;line-height:1.5}
+.find li:first-child{background:#0A0A0B;color:#fff}
+.find li span{opacity:.62;white-space:nowrap}
+.acc{display:grid;gap:8px}
+.acc button{display:flex;align-items:center;gap:13px;width:100%;min-height:62px;padding:8px 14px 8px 8px;border-radius:15px;background:#1d1d20;text-align:left;font-weight:500}
+.acc button:hover{background:#2a2a2f}
+.acc canvas{width:46px;height:46px;border-radius:9px;image-rendering:pixelated}
+.acc span{margin-left:auto;font-size:16px;color:var(--grey)}
+.acc [aria-pressed=true] span{color:#6EE7B7}
+.srv{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid rgba(0,0,0,.16);line-height:1.3}
+.srv small{display:block;font-size:15px;opacity:.7}.srv i{width:10px;height:10px;border-radius:50%;background:#0f9f6a;flex:none}.srv i.off{background:#8b8b93}
+.srv b{font-weight:600}
+.log{font:15px/1.75 ui-monospace,Consolas,monospace;height:184px;overflow:hidden;color:var(--grey)}
+.log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.log .warn{color:#FFD86B}.log .err{color:#FCA5A5}
+.k .seg button{background:#232327}.k .seg button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.rest{display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(24px,4vw,64px);margin:clamp(40px,5vw,72px) 0 0;padding:0;list-style:none}
+.rest li{padding:18px 0;border-top:1px solid rgba(0,0,0,.2);font-size:18px;line-height:1.4;text-wrap:pretty}
+.rest b{display:block;font-weight:600}
+
+/* гравці */
+.crew{position:relative;padding-top:clamp(80px,10vw,160px);overflow:clip}
+.crew .top{padding-inline:var(--pad);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px 60px}
+.crew .top p{font-size:20px;max-width:32ch;color:var(--grey)}
+.cols{position:relative;display:grid;grid-template-columns:repeat(7,1fr);height:clamp(480px,62vw,860px);margin-top:10px}
+#crew{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none}
+.cols button{display:flex;align-items:flex-end;height:100%}
+.cols button::before{content:"";position:absolute}
+.cols i{display:flex;align-items:flex-end;width:100%;height:calc(var(--h)*1%);padding:18px;background:var(--c);color:#0A0A0B;font:600 clamp(15px,1.5vw,22px)/1.1 var(--ui);font-style:normal;text-align:left;transition:height .7s var(--out)}
+.cols button:hover i,.cols button[aria-pressed=true] i{height:calc(var(--h)*1% + 34px)}
+.cols button:focus-visible{outline-offset:-6px;z-index:2}
+
+/* фінал */
+.get{display:block;width:100%;padding:clamp(48px,7vw,110px) var(--pad) clamp(40px,5vw,80px);background:var(--accent);color:var(--on);transition:background-color .4s}
+.get b{display:flex;align-items:center;justify-content:space-between;gap:20px;font:500 clamp(43px,12.6vw,230px)/.95 var(--head);letter-spacing:-.07em}
+.get b svg{flex:none;width:.62em;height:.62em;transition:translate .5s var(--out)}
+.get:hover b svg{translate:0 .09em}
+.get span{display:block;margin-top:clamp(20px,3vw,44px);font-size:clamp(18px,1.8vw,24px);font-weight:500}
+.get:focus-visible{outline-color:var(--on);outline-offset:-10px}
+.notes{padding:clamp(48px,6vw,90px) var(--pad);display:grid;grid-template-columns:repeat(3,1fr);gap:36px clamp(28px,5vw,80px)}
+.notes h3{font:600 20px/1.3 var(--ui);margin-bottom:10px}
+.notes p{color:var(--grey);font-size:17px;text-wrap:pretty}
+.notes a{color:var(--white);text-decoration:underline;text-underline-offset:4px}
+code{font:14px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+footer{padding:24px var(--pad) 32px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 40px;color:var(--grey);font-size:15px}
+
+.toast{position:fixed;z-index:40;left:50%;bottom:24px;width:min(440px,100% - 32px);padding:18px 20px;border-radius:18px;background:#1b1b1e;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 24px 60px #000;font-size:16px;line-height:1.4;color:var(--grey);transform:translate(-50%,180%);visibility:hidden;transition:transform .5s var(--out),visibility .5s}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast b{display:block;color:#fff;font-weight:600}
+
+@media(max-width:1100px){.cell,.cell.w,.cell.ww{grid-column:span 3}.cell.ww{grid-column:1/-1}}
+@media(max-width:820px){
+  .build{grid-template-columns:1fr;padding-bottom:0}
+  .build .pill{margin-bottom:0}
+  .over{grid-template:auto auto auto/1fr;padding-bottom:330px}
+  .hud{grid-column:1;grid-row:auto;min-height:290px}
+  .acts{flex-direction:row;flex-wrap:wrap}
+  #pals{width:100%;height:310px}
+  .cell,.cell.w,.cell.ww{grid-column:1/-1;min-height:340px}
+  .rest{grid-template-columns:1fr}
+  .acts button{padding:0 19px;min-height:50px;font-size:17px}
+  header nav a{display:none}
+  header .pill{display:none}
+  .hero{padding-top:84px}
+  .word{font-size:41vw;height:34vw}
+  .moon{width:42vw;left:50%;top:64px}
+  .strip{flex-direction:column;align-items:stretch;padding:12px 10px 14px}
+  .strip .text-btn{display:none}
+  .strip .pill{min-height:56px}
+  .screen:not(.full){aspect-ratio:4/3.2}
+  .screen:not(.full) .tap{display:flex;position:absolute;inset:0;align-items:flex-end;justify-content:center;padding:14px;background:linear-gradient(transparent 50%,rgba(0,0,0,.8))}
+  .words{flex-wrap:wrap;font-size:13.4vw;justify-content:flex-start;gap:0 .4em}
+  .livetab{height:min(78svh,640px);min-height:480px;margin-inline:calc(var(--pad)*-1 + 8px)}
+  .notes{grid-template-columns:1fr}
+  .cols{height:min(125vw,620px);grid-template-columns:repeat(4,1fr)}
+  .cols button:nth-of-type(n+5){display:none}
+  .cols i{padding:12px 10px}
+}
+@media(max-width:820px) and (orientation:portrait){
+  .screen.full{padding:0}
+  .screen.full iframe{position:absolute;top:0;left:100dvw;width:calc(100dvh - 56px);height:100dvw;transform:rotate(90deg);transform-origin:0 0}
+  .screen.full .close{top:auto;bottom:4px;right:50%;translate:50% 0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v13M5.5 10l6.5 6.5L18.5 10M4 21h16"/></symbol></svg>
+
+<header>
+  <a class="mark" href="#top"><svg viewBox="0 0 13 13" id="mark" aria-hidden="true"></svg>Xendor</a>
+  <nav aria-label="Розділи"><a href="#build">Моди</a><a href="#over">Друзі</a><a href="#more">Функції</a><a href="#crew-title">Скіни й кольори</a><a href="#get">Завантажити</a></nav>
+</header>
+
+<section class="hero" id="top">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas class="moon" id="moon" width="12" height="12" aria-hidden="true"></canvas>
+  <div class="word" aria-hidden="true"><span style="--i:0">X</span><span style="--i:1">e</span><span style="--i:2">n</span><span style="--i:3">d</span><span style="--i:4">o</span><span style="--i:5">r</span></div>
+  <div class="frame">
+    <div class="strip">
+      <h1>Лаунчер для Minecraft Java Edition<small>Він живий. Клацай просто тут.</small></h1>
+      <button class="text-btn" id="full" type="button">На весь екран</button>
+      <a class="pill" data-dl href="download/Xendor-Launcher-Setup-0.1.0.exe" download><svg aria-hidden="true"><use href="#dl"/></svg>Завантажити для Windows</a>
+    </div>
+    <div class="screen" id="screen">
+      <iframe id="demo" src="demo/index.html" title="Xendor Launcher, інтерактивне демо" allow="microphone 'none'; camera 'none'; display-capture 'none'; clipboard-write"></iframe>
+      <button class="tap" id="tap" type="button"><span class="pill">Відкрити й поклацати</span></button>
+      <button class="pill close" id="close" type="button">Закрити</button>
+    </div>
+  </div>
+</section>
+
+<div class="tape" aria-hidden="true"><div id="tape"></div></div>
+
+<section class="white can" id="can" aria-label="Можливості">
+  <div class="words" id="words" role="tablist" aria-label="Вкладки лаунчера"></div>
+  <p id="about"></p>
+  <div class="livetab up" id="panel" role="tabpanel"><i id="wipe"></i></div>
+</section>
+
+<section class="build" id="build" aria-labelledby="build-title">
+  <div>
+    <h2 id="build-title">Склади свою збірку</h2>
+    <p>Натискай на моди. Якщо комусь потрібен ще один, Xendor додасть його сам.</p>
+    <div class="mods" id="mods"></div>
+    <p class="note" id="mod-note" role="status"></p>
+    <button class="pill" type="button" data-go="catalog">Відкрити весь каталог</button>
+  </div>
+  <div class="pile" id="pile" aria-hidden="true"></div>
+</section>
+
+<section class="over" id="over" aria-labelledby="over-title">
+  <div class="bg"></div><canvas id="pals" aria-hidden="true"></canvas>
+  <h2 id="over-title">Друзі прямо<br>поверх гри</h2>
+  <div class="hud" id="hud" aria-live="polite"></div>
+  <div class="acts" id="acts" role="group" aria-label="Що можна робити з друзями"></div>
+</section>
+
+<section class="white more" id="more" aria-labelledby="more-title">
+  <h2 id="more-title">І все інше<br>теж уміє</h2>
+  <div class="grid">
+    <div class="cell w k"><h3>Пам’ять одним рухом</h3><p>Окремо для кожного профілю. Потрібну Java лаунчер підбирає сам.</p>
+      <div class="foot"><div class="huge"><span id="gb">6</span> <small>ГБ</small></div><input type="range" id="ram" min="2" max="16" value="6" aria-label="Пам’ять для гри, ГБ"></div></div>
+    <div class="cell w a"><h3>Чотири мови</h3><p>Інтерфейс перемикається в налаштуваннях.</p>
+      <div class="foot"><div class="huge" id="hello">Грати</div><div class="seg" id="langs" role="group" aria-label="Мова"></div></div></div>
+    <div class="cell ww"><h3>Ctrl K, і все під рукою</h3><p>Профіль, світ, сервер або дія. Спробуй написати «сервер».</p>
+      <div class="foot"><div class="find"><input id="find" type="text" autocomplete="off" placeholder="Профіль, світ, сервер або дія" aria-label="Пошук, приклад"><ul id="found"></ul></div></div></div>
+    <div class="cell k"><h3>Кілька акаунтів одночасно</h3><p>Microsoft, Ely.by та офлайн.</p><div class="foot acc" id="acc"></div></div>
+    <div class="cell"><h3>Одразу у світ</h3><p>Останні світи й сервери на головному екрані.</p>
+      <div class="foot"><div class="srv"><i></i><div><b>Сервер друзів</b><small>7/40 онлайн, 38 мс</small></div></div><div class="srv"><i></i><div><b>База в пустелі</b><small>Виживання, 5 год тому</small></div></div><div class="srv"><i class="off"></i><div><b>Міні‑ігри</b><small>не в мережі</small></div></div></div></div>
+    <div class="cell ww k"><h3>Журнал, який легко читати</h3><p>Помилки й попередження відділяються одним натиском.</p>
+      <div class="foot"><div class="log" id="log"></div><div class="seg" id="logs" role="group" aria-label="Фільтр журналу"></div></div></div>
+  </div>
+  <ul class="rest">
+    <li><b>Свій фон</b>Картинка, GIF, відео або місцевість твого останнього світу</li>
+    <li><b>Свої звуки й шрифт</b>Постав власний файл на будь‑яку подію</li>
+    <li><b>Теми файлом</b>Збережи свою, поділись або завантаж чужу</li>
+    <li><b>Будь‑які версії</b>Релізи, снапшоти, старі бети й альфи</li>
+    <li><b>Оновлення модів</b>Перевір і онови всі одразу</li>
+    <li><b>Не заважає грі</b>Лаунчер може зникати під час гри й повертатися після</li>
+  </ul>
+</section>
+
+<section class="crew" aria-labelledby="crew-title">
+  <div class="top"><h2 id="crew-title">Твій скін.<br>Твій колір.</h2><p>Натисни на гравця: він перевдягнеться, а лаунчер і сторінка змінять колір.</p></div>
+  <div class="cols" id="cols"><canvas id="crew" aria-hidden="true"></canvas></div>
+</section>
+
+<a class="get" id="get" data-dl href="download/Xendor-Launcher-Setup-0.1.0.exe" download>
+  <b>Завантажити<svg aria-hidden="true"><use href="#dl"/></svg></b>
+  <span>Xendor 0.1.0 для Windows 10 і 11, 64‑біт. Інсталятор .exe, 74 МБ</span>
+</a>
+
+<section class="notes" aria-label="Перед встановленням">
+  <div><h3>Windows показує попередження?</h3><p>Інсталятор ще не має цифрового підпису. Якщо файл із цієї сторінки, натисни «Докладніше», а потім «Усе одно запустити».</p></div>
+  <div><h3>Не хочеш встановлювати?</h3><p>Візьми <a data-dl="zip" href="download/Xendor-Launcher-0.1.0-win.zip" download>портативну версію .zip, 101 МБ</a>. Розпакуй і відкрий «Xendor Launcher.exe».</p></div>
+  <div><h3>Перевірити файл</h3><p>SHA‑256 інсталятора:<br><code>8688b3d921273db67310635e6ae2b9d6a97838463b7a5a49afa7c1e7fe5c0549</code></p></div>
+</section>
+<footer><span>Xendor Team</span><span>Неофіційний продукт, не пов’язаний з Mojang чи Microsoft. У демо приклади даних.</span></footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="assets/skins.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,root=document.documentElement;
+const hash=(x,y)=>{let h=x*374761393+y*668265263;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+
+/* знак, місяць, зорі */
+const mark=['XX.........XX','XXX.......XXX','.XXX.....XXX.','..XXX...XXX..','...XXX.XXX...','....XXXXX....','.....XXX.....','....XXXXX....','...XXX.XXX...','..XXX...XXX..','.XXX.....XXX.','XXX.......XXX','XX.........XX'];
+$('#mark').innerHTML=mark.map((r,y)=>[...r].map((c,x)=>c=='X'?`<rect x="${x}" y="${y}" width="1" height="1" fill="#EDEDF0"/>`:'').join('')).join('');
+{const g=$('#moon').getContext('2d');for(let y=0;y<12;y++)for(let x=0;x<12;x++){
+  const crater=[[3,3,1.6],[8,5,2.1],[4,9,1.5],[9,10,1]].some(([a,b,r])=>Math.hypot(x-a,y-b)<r),v=(crater?158:200)+hash(x,y)*26;g.fillStyle=`rgb(${v-6},${v-3},${v+8})`;g.fillRect(x,y,1,1)}}
+const sky=()=>{const c=$('#sky'),w=c.width=c.clientWidth,h=c.height=c.clientHeight,g=c.getContext('2d');
+  for(let i=0;i<w*h/9000;i++){const s=hash(i,3)>.86?3:2;g.globalAlpha=(.15+hash(i,4)*.65)*(1-hash(i,2)*.6);g.fillStyle='#dfe4ff';g.fillRect(hash(i,1)*w|0,hash(i,2)*h|0,s,s)}};sky();
+
+/* живий лаунчер */
+const demo=$('#demo'),screen_=$('#screen'),post=m=>demo.contentWindow.postMessage({xendor:1,...m},'*');
+const full=on=>{const y=scrollY;post({sleep:false});screen_.classList.toggle('full',on);root.classList.toggle('lock',on);post({full:on});
+  if(on)$('#close').focus();else{scrollTo({top:y,behavior:'instant'});$(innerWidth>820?'#full':'#tap').focus({preventScroll:true})}};
+$('#full').onclick=$('#tap').onclick=()=>full(true);$('#close').onclick=()=>full(false);
+addEventListener('keydown',e=>{if(e.key=='Escape'&&screen_.classList.contains('full'))full(false)});
+screen_.addEventListener('pointerleave',()=>post({rest:1}));
+
+/* можливості */
+const can=[
+ ['profiles','Профілі','Для кожної гри своя версія, моди й пам’ять. Fabric, Forge, NeoForge і Quilt.','Список модів профілю з перемикачами'],
+ ['catalog','Моди','Увесь Modrinth у лаунчері. Потрібні залежності встановлюються самі.','Каталог модів із кнопками завантаження'],
+ ['friends','Друзі','Видно, хто де грає. Пиши поверх гри, дивись наживо або бери таку саму збірку.','Чат із другом, який грає на сервері'],
+ ['memory','Java','Потрібна версія Java підбирається сама. Пам’ять виділяєш одним повзунком.','Налаштування пам’яті та версії Java']];
+$('#words').innerHTML=can.map(([id,n])=>`<button type="button" role="tab" id="t-${id}" aria-controls="panel" data-id="${id}">${n}</button>`).join('');
+const replay=(e,c)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
+let cur=0,tab=null,tabReady=false,tabSeen=false,autoT=0,tint='';
+const say=m=>tab?.contentWindow.postMessage({xendor:1,...m},'*');
+const mark_=i=>{cur=i;[...$('#words').children].forEach((b,k)=>{b.setAttribute('aria-selected',k==i);b.tabIndex=k==i?0:-1});$('#about').textContent=can[i][2]};
+const pick=i=>{if(i==cur)return;mark_(i);replay($('#about'),'sw');const id=can[i][0];
+  if(calm)say({go:id});else{replay($('#wipe'),'go');setTimeout(()=>{if(can[cur][0]==id)say({go:id})},370)}};
+mark_(0);
+const stopAuto=()=>{clearInterval(autoT);autoT=-1;$('#words').classList.remove('auto')};
+const runAuto=()=>{if(autoT||calm||!tabReady||!tabSeen)return;$('#words').classList.add('auto');autoT=setInterval(()=>{if(tabSeen&&!document.hidden)pick((cur+1)%can.length)},7000)};
+$('#words').onclick=e=>{const b=e.target.closest('button');if(b){stopAuto();pick([...$('#words').children].indexOf(b))}};
+$('#words').onkeydown=e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();stopAuto();pick((cur+d+can.length)%can.length);$('#words').children[cur].focus()}};
+// друга копія лаунчера вантажиться лише коли до неї доходять
+const itab=new IntersectionObserver(([e])=>{
+  if(e.isIntersecting&&!tab){tab=document.createElement('iframe');tab.title='Вкладка Xendor Launcher';tab.allow="microphone 'none'; camera 'none'; display-capture 'none'; clipboard-write";tab.src='demo/index.html#tab';$('#panel').prepend(tab)}
+},{rootMargin:'900px'});itab.observe($('#panel'));
+const inear=new IntersectionObserver(([e])=>{tabSeen=e.isIntersecting;say({sleep:!tabSeen});runAuto()},{rootMargin:'60px'});inear.observe($('#panel'));
+const ihero=new IntersectionObserver(([e])=>post({sleep:!e.isIntersecting&&!screen_.classList.contains('full')}),{rootMargin:'60px'});ihero.observe(screen_);
+$('#panel').addEventListener('pointerenter',stopAuto);$('#panel').addEventListener('pointerleave',()=>say({rest:1}));
+
+/* перехід у живий лаунчер */
+const open=v=>{post({sleep:false});post({go:v});if(innerWidth<=820)full(true);else scrollTo({top:$('.frame').getBoundingClientRect().top+scrollY-20})};
+for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>open(b.dataset.go);
+const press=(box,i)=>[...box.children].forEach((b,k)=>b.setAttribute('aria-pressed',k==i));
+
+/* збірка */
+const mods=[['Sodium','#93C5FD'],['Iris','#B9A7FF',['Sodium']],['Lithium','#6EE7B7'],['Xaero\'s Minimap','#FFD86B',['Fabric API']],['Mod Menu','#FCA5A5',['Fabric API']],['Distant Horizons','#E8A07A'],['Terralith','#EDEDF0'],['Chunky','#F5B8DE']];
+const hue=Object.fromEntries(mods.map(m=>[m[0],m[1]]));hue['Fabric API']='#C9C2B4';
+const needs=Object.fromEntries(mods.map(m=>[m[0],m[2]||[]]));
+let have=[];
+$('#mods').innerHTML=mods.map(([n,c])=>`<button type="button" aria-pressed="false" data-n="${n}" style="--c:${c}">${n}</button>`).join('');
+const put=(n,d=0)=>{have.push(n);const e=document.createElement('div');e.textContent=n;e.dataset.n=n;e.style.cssText=`--c:${hue[n]};--d:${d}`;$('#pile').append(e)};
+const drop=n=>{have=have.filter(x=>x!=n);[...$('#pile').children].find(e=>e.dataset.n==n)?.remove()};
+const word=n=>n%10==1&&n%100!=11?'мод':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'моди':'модів';
+const toggle=n=>{let msg='';
+  if(have.includes(n)){const gone=mods.filter(m=>have.includes(m[0])&&needs[m[0]].includes(n)).map(m=>m[0]);[n,...gone].forEach(drop);
+    if(have.includes('Fabric API')&&!have.some(x=>needs[x]?.includes('Fabric API')))drop('Fabric API');
+    if(gone.length)msg=`${gone.join(', ')} не працює без ${n}, тож прибрано разом. `}
+  else{const add=needs[n].filter(x=>!have.includes(x));add.forEach(x=>put(x));put(n,add.length*130);if(add.length)msg=`${n} потребує ${add.join(', ')}. Вже додано. `}
+  for(const b of $('#mods').children)b.setAttribute('aria-pressed',have.includes(b.dataset.n));
+  $('#mod-note').textContent=msg+(have.length?`У збірці ${have.length} ${word(have.length)}.`:'Збірка порожня.')};
+$('#mods').onclick=e=>{const b=e.target.closest('button');if(b)toggle(b.dataset.n)};
+const first=['Lithium','Distant Horizons','Terralith','Xaero\'s Minimap','Iris'];
+const fill=()=>{let i=0;const n=()=>{if(i<first.length){if(!have.includes(first[i]))toggle(first[i]);i++;calm?n():setTimeout(n,230)}};n()};
+
+/* обличчя зі скіна */
+const face=(seed,label)=>{const s=window.makeSkin(seed),a=document.createElement('canvas'),c=document.createElement('canvas');a.width=a.height=64;c.width=c.height=8;
+  a.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(s.data),64,64),0,0);const g=c.getContext('2d');g.drawImage(a,8,8,8,8,0,0,8,8);g.drawImage(a,40,8,8,8,0,0,8,8);c.setAttribute('aria-hidden','true');return c};
+
+/* друзі поверх гри */
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const hop=(...n)=>n.forEach(i=>{pals[i].jump=performance.now()+i*140});
+const btn=(x,c,f)=>{const b=el('button',c,x);b.type='button';b.onclick=f;return b};
+let clock=0;
+const card=(name,sub,seed)=>{clearInterval(clock);const c=el('div','card'),w=el('div','who'),t=el('div');t.append(el('b','',name),el('span','',sub));w.append(face(seed),t);c.append(w);$('#hud').replaceChildren(c);hop(seed==77?0:1);return c};
+const scenes=[
+ ['Написати',()=>{const c=card('kopach_7','пише тобі',77),p=el('p','txt','Заходь, я саме доробляю міст!'),f=el('form','reply'),i=el('input'),b=el('button','','Надіслати');
+   i.id='reply';i.placeholder='Відповісти';i.autocomplete='off';i.setAttribute('aria-label','Відповідь, приклад');b.type='submit';f.append(i,b);f.onsubmit=e=>{e.preventDefault();if(!i.value.trim())return;p.textContent='Чекаю на спавні. Візьми смолоскипи!';i.value=''};c.append(p,f)}],
+ ['Подзвонити',()=>{const c=card('lisova_sova','телефонує',120),r=el('div','row');
+   r.append(btn('Відповісти','yes',()=>{let s=0;const t=c.querySelector('.who span'),tick=()=>t.textContent='розмова 0:'+String(s++%60).padStart(2,'0');tick();clock=setInterval(tick,1000);r.replaceChildren(btn('Завершити','no',()=>{clearInterval(clock);t.textContent='дзвінок завершено';r.remove()}))}),
+     btn('Відхилити','no',()=>{c.querySelector('.who span').textContent='дзвінок відхилено';r.remove()}));c.append(r)}],
+ ['Дивитись гру',()=>{const c=card('kopach_7','показує свою гру',77),l=el('div','live');l.append(el('i'),el('em','','Наживо'));c.append(l)}],
+ ['Взяти збірку',()=>{const c=card('lisova_sova','ділиться «Техно‑збіркою»',120),p=el('p','txt','Передаємо збірку'),l=el('div','load'),i=el('i');i.onanimationend=()=>{p.textContent='Збірку отримано. Можна грати разом!'};if(calm)i.onanimationend();l.append(i);c.append(p,l)}],
+ ['Грати разом',()=>{const c=card('lisova_sova','відкриває тобі свій світ',120),p=el('p','txt','Заходимо в «Завод у горах»'),l=el('div','load'),i=el('i');i.onanimationend=()=>{p.textContent='Ви в одному світі!';hop(0,1)};if(calm)i.onanimationend();l.append(i);c.append(p,l)}]];
+$('#acts').append(...scenes.map(([n,f],i)=>btn(n,'',()=>{press($('#acts'),i);f()})));
+/* дрібні функції */
+const ram=()=>{const v=+$('#ram').value;$('#gb').textContent=v;$('#ram').style.setProperty('--p',(v-2)/14*100+'%')};$('#ram').oninput=()=>{ramBy=1;ram()};let ramBy=0;ram();
+const langs=[['Українська','Грати','uk'],['English','Play','en'],['Русский','Играть','ru'],['Қазақша','Ойнау','kk']];
+$('#langs').append(...langs.map(([n,w,l],i)=>btn(n,'',()=>{press($('#langs'),i);$('#hello').textContent=w;$('#hello').lang=l;replay($('#hello'),'sw')})));press($('#langs'),0);
+const acts=[['Виживання з друзями','профіль'],['Сервер друзів','сервер'],['Техно‑збірка','профіль'],['База в пустелі','світ'],['Відкрити каталог','дія'],['Відкрити журнал гри','дія'],['Міні‑ігри','сервер'],['Завод','світ']];
+const find=()=>{const q=$('#find').value.trim().toLowerCase(),h=acts.filter(a=>a.join(' ').toLowerCase().includes(q)).slice(0,3);
+  $('#found').replaceChildren(...(h.length?h:[['Нічого не знайдено','']]).map(([a,b])=>{const l=el('li','',a);l.append(el('span','',b));return l}))};$('#find').oninput=()=>{typed=1;find()};let typed=0;find();
+const people=[['Player_UA','Офлайн',11],['kopach_7','Ely.by',77],['lisova_sova','Microsoft',120]];
+$('#acc').append(...people.map(([n,k,s],i)=>{const t=el('span','',k),b=btn('','',()=>{const on=b.getAttribute('aria-pressed')!='true';b.setAttribute('aria-pressed',on);t.textContent=on?'грає':k});b.append(face(s),n,t);b.setAttribute('aria-pressed','false');if(i<2)b.click();return b}));
+const lines=[['','[main] Loading Minecraft 1.21.1 with Fabric Loader'],['warn','[main/WARN] Mod sodium uses a deprecated mixin config'],['','[Render thread] Setting user: Player_UA'],['err','[Render thread/ERROR] Failed to load texture: pack.png'],['','[Render thread] Created: 1024x1024 blocks atlas'],['','[Server thread] Player_UA joined the game'],['warn','[Server thread/WARN] Can\'t keep up! Running 2034ms behind']];
+let streaming=true;
+$('#logs').append(...[['Усе',''],['Попередження','warn'],['Помилки','err']].map(([n,k],i)=>btn(n,'',()=>{press($('#logs'),i);streaming=!k;$('#log').replaceChildren(...lines.filter(l=>!k||l[0]==k).map(([c,x])=>el('div',c,x)))})));$('#logs').children[0].click();
+
+/* гравці: 3D без бібліотек, кожна грань малюється афінно */
+const colors=[['Моно','#EDEDF0',30],['М’ята','#6EE7B7',20],['Лід','#93C5FD',36],['Аметист','#B9A7FF',24],['Золото','#FFD86B',33],['Мідь','#E8A07A',18],['Редстоун','#FCA5A5',28]];
+$('#cols').insertAdjacentHTML('beforeend',colors.map(([n,c,h],i)=>`<button type="button" aria-pressed="${!i}" aria-label="Колір ${n}" style="--c:${c};--h:${h}"><i>${n}</i></button>`).join(''));
+const btns=[...$('#cols').querySelectorAll('button')],cv=$('#crew');let cx=cv.getContext('2d');const crewCx=cx;
+const skin=seed=>{const s=window.makeSkin(seed),c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(s.data),64,64),0,0);return{c,slim:s.model=='slim'}};
+const men=colors.map((_,i)=>({...skin(40+i*37),seed:40+i*37,jump:-9,yaw:0,pitch:0}));
+const rot=(p,ry,rx,rz=0)=>{let[x,y,z]=p,c=Math.cos(rz),s=Math.sin(rz);[x,y]=[x*c-y*s,x*s+y*c];c=Math.cos(rx);s=Math.sin(rx);[y,z]=[y*c-z*s,y*s+z*c];c=Math.cos(ry);s=Math.sin(ry);return[x*c+z*s,y,-x*s+z*c]};
+const box=(w,h,d,u,v)=>[ // початок, u, v, текстура, тінь
+  [[0,h,d],[w,0,0],[0,-h,0],[u+d,v+d,w,h],0],[[w,h,0],[-w,0,0],[0,-h,0],[u+2*d+w,v+d,w,h],.3],
+  [[0,h,0],[0,0,d],[0,-h,0],[u,v+d,d,h],.32],[[w,h,d],[0,0,-d],[0,-h,0],[u+d+w,v+d,d,h],.16],[[0,h,0],[w,0,0],[0,0,d],[u+d,v,w,d],-.12],[[0,0,d],[w,0,0],[0,0,-d],[u+d+w,v,w,d],.45]];
+function man(m,X,Y,k,t,i){
+  const a=m.slim?3:4,sw=Math.sin(t/900+i)*.06,j=(t-m.jump)/650,air=j>=0&&j<1?Math.sin(j*Math.PI):0,wave=j>=0&&j<2.4?1:0;
+  const parts=[ // мін. кут, розмір, uv, шарнір, повороти
+    [[-4,0,-2],[4,12,4],[0,16],[0,32],[-2,12,0],[0,air*.5+sw*.3,0]],[[0,0,-2],[4,12,4],[16,48],[0,48],[2,12,0],[0,-air*.5-sw*.3,0]],
+    [[-4,12,-2],[8,12,4],[16,16],[16,32],[0,12,0],[0,0,0]],
+    [[-4-a,12,-2],[a,12,4],[40,16],[40,32],[-4-a/2,22,0],[0,sw-air*.7,-.05]],
+    [[4,12,-2],[a,12,4],[32,48],[48,48],[4+a/2,22,0],wave?[0,0,2.5+Math.sin(t/90)*.28]:[0,-sw,.05]],
+    [[-4,24,-4],[8,8,8],[0,0],[32,0],[0,24,0],[m.yaw*.5,m.pitch,0]]];
+  const by=m.yaw*.45+[-.32,.22,-.12,.28,-.2,.14,-.3][i],list=[];
+  for(const [o,s,uv,uv2,pv,r] of parts){
+    const T=(p,dir)=>{let q=dir?p:[p[0]-pv[0],p[1]-pv[1],p[2]-pv[2]];q=rot(q,r[0],r[1],r[2]);if(!dir)q=[q[0]+pv[0],q[1]+pv[1],q[2]+pv[2]];return rot(rot(q,by,0),0,.13)};
+    const mid=T([o[0]+s[0]/2,o[1]+s[1]/2,o[2]+s[2]/2]);list.push([mid[2]+(s[2]==8?20:0),o,s,uv,uv2,T])}
+  list.sort((p,q)=>p[0]-q[0]);
+  for(const [,o,s,uv,uv2,T] of list)box(...s,...uv).forEach(([p,u,v,tx,sh],n)=>{
+    const P=T([o[0]+p[0],o[1]+p[1],o[2]+p[2]]),U=T(u,1),V=T(v,1);if(U[0]*-V[1]+U[1]*V[0]<=.01)return;
+    const tw=tx[2],th=tx[3];cx.setTransform(U[0]/tw*k,-U[1]/tw*k,V[0]/th*k,-V[1]/th*k,X+P[0]*k,Y-(P[1]+air*7)*k);
+    cx.drawImage(m.c,...tx,0,0,tw+.04,th+.04);
+    const f=box(...s,...uv2)[n][3];cx.drawImage(m.c,...f,0,0,tw+.04,th+.04);
+    if(sh){cx.fillStyle=sh>0?`rgba(0,0,0,${sh})`:`rgba(255,255,255,${-sh})`;cx.fillRect(0,0,tw+.04,th+.04)}});
+}
+let W=0,H=0,D=1,mouse=null,seen=false;
+const fit=()=>{D=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*D;cv.height=H*D};fit();
+addEventListener('pointermove',e=>{mouse=[e.clientX,e.clientY]},{passive:true});
+function draw(t){
+  cx=crewCx;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.imageSmoothingEnabled=false;
+  const r=cv.getBoundingClientRect(),vis=btns.filter(b=>b.offsetWidth),cw=W/vis.length,k=Math.min(cw/17.5,H*.58/33);
+  vis.forEach((b,i)=>{const m=men[i],X=cw*(i+.5),Y=b.firstChild.getBoundingClientRect().top-r.top-k*.6;
+    const tx=mouse?Math.max(-1,Math.min(1,(mouse[0]-r.left-X)/420)):Math.sin(t/1700+i)*.5,ty=mouse?Math.max(-.22,Math.min(.3,(mouse[1]-r.top-(Y-28*k))/1100)):0;
+    m.yaw+=(tx-m.yaw)*.12;m.pitch+=(ty-m.pitch)*.12;man(m,X*D,Y*D,k*D,t,i)});
+  if(seen&&!calm)requestAnimationFrame(draw)}
+const io=new IntersectionObserver(([e])=>{const was=seen;seen=e.isIntersecting;if(seen&&!was)requestAnimationFrame(draw)},{rootMargin:'100px'});io.observe(cv);
+addEventListener('resize',()=>{fit();sky();if(calm)draw(0)});
+const paint=(c,on='#0A0A0B')=>{tint=c;say({tint:c});root.style.setProperty('--accent',c);root.style.setProperty('--on',on);const mono=c.toUpperCase()=='#EDEDF0';root.style.setProperty('--tape',mono?'#1d1d20':c);root.style.setProperty('--tape-on',mono?'#EDEDF0':'#0A0A0B');root.style.setProperty('--cell',c.toUpperCase()=='#EDEDF0'?'#fff':c);btns.forEach((b,i)=>b.setAttribute('aria-pressed',colors[i][1].toLowerCase()==c.toLowerCase()))};
+btns.forEach((b,i)=>b.onclick=()=>{const m=men[i];m.seed+=13;Object.assign(m,skin(m.seed));m.jump=performance.now();paint(colors[i][1]);post({accent:colors[i][0]});if(calm)setTimeout(()=>draw(0),50)});
+
+/* двоє друзів у сцені гри */
+const pv=$('#pals'),px=pv.getContext('2d'),pals=[77,120].map(n=>({...skin(n),jump:-9,yaw:0,pitch:0}));let palsOn=false;
+function drawPals(t){const w=pv.clientWidth,h=pv.clientHeight;if(pv.width!=w*D||pv.height!=h*D){pv.width=w*D;pv.height=h*D}
+  cx=px;px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pv.width,pv.height);px.imageSmoothingEnabled=false;
+  const q=pv.getBoundingClientRect(),k=Math.min(h*.86/34,w/42);
+  pals.forEach((m,i)=>{const X=w*(innerWidth>820?[.4,.76]:[.28,.72])[i],tx=mouse?Math.max(-1,Math.min(1,(mouse[0]-q.left-X)/420)):i?-.5:.5,ty=mouse?Math.max(-.22,Math.min(.3,(mouse[1]-q.top-h*.25)/1100)):0;
+    m.yaw+=(tx-m.yaw)*.12;m.pitch+=(ty-m.pitch)*.12;man(m,X*D,(h+k*3)*D,k*D,t,i)});
+  if(palsOn&&!calm)requestAnimationFrame(drawPals)}
+const ip=new IntersectionObserver(([e])=>{const was=palsOn;palsOn=e.isIntersecting;if(palsOn&&!was)requestAnimationFrame(drawPals)});ip.observe(pv);
+$('#acts').children[0].click();
+
+/* ---------- рух ---------- */
+if(!calm){
+  root.classList.add('js');
+  for(const h of document.querySelectorAll('h2')){let n=0;h.classList.add('rv');for(const t of [...h.childNodes]){if(t.nodeType!=3)continue;const f=document.createDocumentFragment();t.data.trim().split(' ').forEach((w,i)=>{if(i)f.append(' ');const e=el('span','wd',w);e.style.setProperty('--n',n++);f.append(e)});t.replaceWith(f)}}
+  const up=(q,k)=>document.querySelectorAll(q).forEach((e,i)=>{e.classList.add('up');e.style.setProperty('--n',i%k)});
+  up('.cell',2);up('.rest li',3);up('.notes>div',3);up('.mods button',8);up('.acts button',5);up('.crew .top p',1);
+  btns.forEach((b,i)=>b.firstChild.style.setProperty('--n',i));
+}
+const once=(q,f,m='-12%')=>{const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){o.unobserve(e.target);f(e.target)}}),{rootMargin:`0px 0px ${m} 0px`});document.querySelectorAll(q).forEach(e=>o.observe(e))};
+once('.rv,.up',e=>e.classList.add('in'),'-6%');
+once('#cols',e=>{e.classList.add('in');setTimeout(()=>e.classList.add('done'),1500)},'-30%');
+once('#mods',fill);
+const near={};const watch=(q)=>{const o=new IntersectionObserver(([e])=>near[q]=e.isIntersecting);o.observe($(q))};['#hello','#log','.hero','#tape'].forEach(watch);
+if(!calm){
+  // пам'ять набігає, пошук друкує сам, мови й журнал живуть, доки людина не втрутиться
+  once('#ram',()=>{let v=2;$('#ram').value=2;ram();const t=setInterval(()=>{if(ramBy||v>=8)return clearInterval(t);$('#ram').value=++v;ram()},130)});
+  once('#find',()=>{const w='сервер';let i=0;const t=setInterval(()=>{if(typed)return clearInterval(t);i++;if(i<=w.length)$('#find').value=w.slice(0,i);else if(i>w.length+14){$('#find').value='';clearInterval(t)}find()},130)});
+  let lang=0,langBy=0;$('#langs').addEventListener('click',e=>{if(e.isTrusted)langBy=1});setInterval(()=>{if(!langBy&&near['#hello']&&!document.hidden)$('#langs').children[++lang%langs.length].click()},2200);
+  let li=0;setInterval(()=>{if(!streaming||!near['#log']||document.hidden)return;const [c,x]=lines[li++%lines.length];$('#log').append(el('div',c,x));while($('#log').children.length>7)$('#log').firstChild.remove()},1200);
+  // літери на великій кнопці
+  const big=$('.get b'),tx=big.firstChild,w=el('span');w.style.cssText='display:block;margin:0;font:inherit';[...tx.data].forEach((c,i)=>{const e=el('span','ch',c);e.style.cssText='margin:0;font:inherit;display:inline-block;--n:'+i;w.append(e)});tx.replaceWith(w);$('.get').setAttribute('aria-label','Завантажити Xendor 0.1.0 для Windows');
+  // місяць і напис реагують на мишу та прокрутку, зорі мерехтять
+  const hero=$('.hero');let mx=0,my=0,tx_=0,ty_=0,meteor=null;
+  addEventListener('pointermove',e=>{tx_=e.clientX/innerWidth*2-1;ty_=e.clientY/innerHeight*2-1},{passive:true});
+  const c=$('#sky'),g=c.getContext('2d');let last=0,next=2500;
+  const loop=t=>{requestAnimationFrame(loop);if(!near['.hero']||document.hidden)return;
+    mx+=(tx_-mx)*.06;my+=(ty_-my)*.06;hero.style.setProperty('--mx',mx.toFixed(3));hero.style.setProperty('--my',my.toFixed(3));hero.style.setProperty('--sy',Math.min(scrollY,1200));
+    if(t-last<33||scrollY>c.height)return;last=t;const w=c.width,h=c.height;g.clearRect(0,0,w,h);g.fillStyle='#dfe4ff';
+    for(let i=0;i<w*h/7000;i++){const s=hash(i,3)>.86?3:2;g.globalAlpha=(.15+hash(i,4)*.65)*(1-hash(i,2)*.6)*(.55+.45*Math.sin(t/700+i*2.4));g.fillRect(hash(i,1)*w|0,hash(i,2)*h|0,s,s)}
+    if(!meteor&&t>next)meteor={x:w*(.1+Math.random()*.5),y:h*Math.random()*.3,t};
+    if(meteor){const a=(t-meteor.t)/900;if(a>1){meteor=null;next=t+3500+Math.random()*5000}else for(let i=0;i<16;i++){g.globalAlpha=(1-i/16)*Math.sin(a*Math.PI);g.fillRect((meteor.x+(a*520-i*9))>>2<<2,(meteor.y+(a*230-i*4))>>2<<2,4,4)}}};
+  requestAnimationFrame(loop);
+}
+/* стрічка */
+{const one=['Fabric','Forge','NeoForge','Quilt','Modrinth','Microsoft','Ely.by','Minecraft Java'].map(n=>`<span>${n}<svg viewBox="0 0 13 13">${$('#mark').innerHTML.replaceAll('#EDEDF0','currentColor')}</svg></span>`).join('');$('#tape').innerHTML=one+one;
+  if(!calm){const an=$('#tape').animate([{transform:'translateX(0)'},{transform:'translateX(-50%)'}],{duration:46000,iterations:Infinity});let y=scrollY,v=0;setInterval(()=>{const d=scrollY-y;y=scrollY;v+=(Math.min(9,Math.abs(d)/22)-v)*.2;if(near['#tape'])an.playbackRate=1+v},60)}}
+
+/* повідомлення з лаунчера */
+let mute=0;
+addEventListener('message',e=>{const m=e.data;if(m?.xendor!==1)return;
+  if(tab&&e.source===tab.contentWindow){if(m.wheel)scrollBy({top:m.wheel,behavior:'instant'});if(m.touch)stopAuto();
+    if(m.view&&!m.boot){if(!tabReady){tabReady=true;say({tint});say({go:can[cur][0]});say({sleep:!tabSeen});runAuto()}else{const i=can.findIndex(x=>x[0]==(m.view=='settings'?'memory':m.view));if(i>=0&&i!=cur&&autoT==-1&&!$('#panel').matches(':not(:hover)'))mark_(i)}}
+    if(m.game)toast('Тут відкрився б Minecraft','У справжньому лаунчері гра вже запускалась би.');return}
+  if(e.source!==demo.contentWindow)return;
+  if(m.wheel)scrollBy({top:m.wheel,behavior:'instant'});
+  if(/^#[0-9a-f]{6}$/i.test(m.accent||'')&&m.accent!=mute){mute=m.accent;paint(m.accent,/^#[0-9a-f]{6}$/i.test(m.on||'')?m.on:undefined)}
+  if(m.game)toast('Тут відкрився б Minecraft','У справжньому лаунчері гра вже запускалась би.')});
+
+/* завантаження */
+let timer;const win=/Windows/.test(navigator.userAgent);
+function toast(title,text){const t=$('#toast'),b=document.createElement('b');b.textContent=title;t.replaceChildren(b,text);t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),6000)}
+for(const a of document.querySelectorAll('[data-dl]'))a.addEventListener('click',()=>toast('Завантаження почалося',!win?'Xendor працює лише на Windows. Перенеси файл на комп’ютер.':a.dataset.dl=='zip'?'Розпакуй архів і відкрий «Xendor Launcher.exe».':'Відкрий файл у папці «Завантаження», коли він буде готовий.'));
+}
+</script>
+</body>
+</html>

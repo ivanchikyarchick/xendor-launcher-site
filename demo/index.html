@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Демо повністю відрізане від мережі: connect-src 'none' -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; font-src 'self' file: data:; img-src 'self' file: data: blob:; connect-src 'none'; media-src blob:; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Xendor Launcher, демо</title>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div id="root"></div>
+<script src="bridge.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
